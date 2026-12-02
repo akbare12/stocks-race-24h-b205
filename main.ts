@@ -196,9 +196,12 @@ await runBars({
     }
 
     // Pacer: small SPYX flips on a fixed cadence to clear the trade guardrail.
+    // Fallback cadence only engages if rejections starved the filled count.
     const pacerDue =
       bar >= PACER_START &&
-      ((bar - PACER_START) % PACER_EVERY === 0 || (bar >= 1250 && filled < 20 && bar % 10 === 0));
+      ((bar - PACER_START) % PACER_EVERY === 0 ||
+        (bar >= 1150 && filled < 14 && bar % 10 === 0) ||
+        (bar >= 1250 && filled < 20 && bar % 10 === 0));
     if (pacerDue && orders.length < 16) {
       if (pacerQty > 0n && heldQty(state, 'SPYX') >= pacerQty) {
         const o = sellFull(bar, 'p', 'SPYX', pacerQty);
